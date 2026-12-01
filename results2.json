@@ -128,27 +128,27 @@
   "detector_confidence_threshold": 0.5,
   "n_detector_scenes": 11,
   "detections_phone_isp": 127,
-  "detections_my_isp": 76,
-  "detections_raw_minimal": 57,
+  "detections_my_isp": 79,
+  "detections_raw_minimal": 62,
   "detector_mean_confidence_phone_isp": [
-    null,
-    null
+    0.7619178240949457,
+    0.08985460466041413
   ],
   "detector_mean_confidence_my_isp": [
-    null,
-    null
+    0.6838059587912126,
+    0.34895564740773327
   ],
   "detector_mean_confidence_raw_minimal": [
-    null,
-    null
+    0.6872261654246937,
+    0.3517197537906442
   ],
   "detector_agreement_my_isp_vs_phone": [
-    null,
-    null
+    0.3907539875454314,
+    0.3409090740190633
   ],
   "detector_agreement_raw_minimal_vs_phone": [
-    null,
-    null
+    0.4112042502951594,
+    0.25127655328434667
   ],
-  "detector_agreement_definition": "Phone JPEG detections used as reference; a candidate is matched to a reference detection with the same COCO class and IoU >= 0.50 (torchvision box_iou). Detection counts are totals across the 11 scenes; per-scene mean confidence and agreement were computed in the notebook but never printed, so they are left null."
+  "detector_agreement_definition": "Phone JPEG detections are the reference; a candidate matches a reference detection when they have the same COCO class and IoU >= 0.50 (torchvision box_iou). The agreement value is per-scene F1, reported as [mean, sample standard deviation] across scenes."
 }

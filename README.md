@@ -362,6 +362,6 @@ repository and video URLs on its first page.
 | `1828811` | 2026-11-27 | Added project 2 jupyter notebook (started tracking changes) |
 | `18dd1cb` | 2026-11-27 | Initial commit |
 
-The tracked history covers 27 November–5 December 2026 (13 commits).  It does
-not visibly span four calendar weeks; earlier work was not committed and cannot
-be reconstructed honestly.
+The tracked history covers 27 November–5 December 2026.  It does not visibly
+span four calendar weeks; earlier work was not committed and cannot be
+reconstructed honestly.

@@ -8,7 +8,7 @@ recorded in `results2.json`, and the written report is `report.tex`.
 - Repository: <https://github.com/cassgwynette/EE513_ISP>
 - Demo video: <https://github.com/cassgwynette/EE513_ISP/blob/main/demo/demo.mp4>
 - Submission PDF: [`submission.pdf`](submission.pdf) (report, statement, resume line)
-- One command: `./reproduce.sh` (`./reproduce.sh --check` for the fast tests)
+- One command: `python run_all.py` (`python run_all.py --check` for the fast tests)
 
 ---
 
@@ -256,37 +256,29 @@ one scene is too small a sample to rank variants.
 ```bash
 git clone https://github.com/cassgwynette/EE513_ISP.git
 cd EE513_ISP
-./reproduce.sh          # tests + full notebook execution
-./reproduce.sh --check  # fast core-function tests only
+python -m pip install -r requirements.txt
+python run_all.py          # tests + full notebook execution
+python run_all.py --check  # fast core-function tests only
 ```
 
-Environment: Python 3.12 with `numpy`, `scipy`, `scikit-image`,
-`opencv-contrib-python`, `rawpy`, `exifread`, `matplotlib`, `jupyterlab`,
-`nbconvert`, `torch`, `torchvision`, `onnxruntime`, and `pytest`.  For example:
+Python 3.12 and the packages in `requirements.txt` are required.  The file
+lists every package the notebook and tests import.  For the Intel Arc XPU build
+used during training, install the matching `torch`/`torchvision` wheels from
+the PyTorch XPU index (see the comment at the top of `requirements.txt`).
 
-```bash
-uv venv .venv --python 3.12
-source .venv/bin/activate
-uv pip install torch==2.14.0 torchvision==0.29.0 \
-    numpy scipy scikit-image opencv-contrib-python rawpy exifread \
-    matplotlib jupyterlab nbconvert onnxruntime pytest
-# Intel Arc XPU (optional; torch/torchvision +xpu builds):
-#   uv pip install torch==2.14.0+xpu torchvision==0.29.0+xpu \
-#       --index-url https://download.pytorch.org/whl/xpu
-```
-
-`reproduce.sh` auto-selects `../.venv/bin/python` when present, checks the
+`run_all.py` auto-selects `../.venv/bin/python` when present, checks the
 required packages, runs `pytest`, and then executes `src/project2.ipynb` in
 place.  The demosaic and detector cells write their fields into
 `results2.json` and the demosaic cell refreshes the three crop figures in
 `report_figures/`; the ablation, denoising, and latency cells print their
 values, which are reconciled into `results2.json` by hand.  The full run needs
 the external RAW data under `/home/cassandra/ImageProcessing/EE512/`
-(`Bursts/`, `DarkFrames/`, `FlatFields/`, `ColorChart/`, `EverdayObjects/`);
-if your data lives elsewhere, update the absolute path constants at the top of
-the relevant notebook cells.  Cells 6 and 15–22 are the expensive ones: they
-load the full burst dataset, train the denoiser, run full-resolution inference,
-and evaluate the detector.
+(`Bursts/`, `DarkFrames/`, `FlatFields/`, `ColorChart/`, `EverdayObjects/`).
+`run_all.py` checks `EE513_DATA_DIR` if set, otherwise the repository's parent
+directory; the notebook uses absolute path constants, so update both if your
+data lives elsewhere.  Cells 6 and 15–22 are the expensive ones: they load the
+full burst dataset, train the denoiser, run full-resolution inference, and
+evaluate the detector.
 
 To build the written artifacts:
 

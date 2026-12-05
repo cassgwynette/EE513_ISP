@@ -41,12 +41,12 @@
     20.61,
     null
   ],
-  "_comment_denoise": "Ground truth is the 10-frame withheld-half averaged burst. The residual-noise entry is carried over from the Project 1 noise characterisation; the notebook does not recompute it, so treat it as context rather than a fresh measurement.",
+  "_comment_denoise": "Ground truth is the 10-frame withheld-half averaged burst. The notebook does not estimate the residual noise left in this reference, so that field is null rather than a fabricated value; the Project 1 sensor values (0.0695 DN/e gain, 6.94 e- read noise) are context only.",
   "denoise_reference": "mean of 10 aligned frames of a static scene",
   "denoise_ground_truth_frames_averaged": 10,
   "denoise_reference_residual_noise_dn": [
-    0.0695,
-    0.0001
+    null,
+    null
   ],
   "denoise_test_iso": 6399,
   "n_denoise_test_pairs": 1,

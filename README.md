@@ -19,8 +19,8 @@ by Poisson shot noise and Gaussian read noise.  Turning that into a clean,
 colour-correct sRGB image requires a sequence of carefully ordered operations
 whose relative importance is not obvious.  This project:
 
-1. Implements the full classical ISP in NumPy from scratch and measures the
-   PSNR contribution of each stage via ablation.
+1. Implements the classical ISP stages from scratch (NumPy/SciPy) and measures
+   the PSNR contribution of each stage via ablation.
 2. Replaces the classical bilateral denoiser with a lightweight learned
    residual network (DnCNN-style), trained on synthetic Poisson-Gaussian
    patches derived from the same burst data, and measures the improvement.
@@ -64,9 +64,12 @@ of `var(signal) = gain * signal + read_sigma^2` in normalised `[0, 1]` units.
 | 6 | Colour correction | 3 × 3 linear CCM |
 | 7 | Tone and sharpening | γ = 2.2 encoding; thresholded unsharp masking |
 
-The demosaic-scoring cell uses the published MHC 5 × 5 kernels as an
-independent reference, and the compact `demosaic_mhc()` used by the ISP
-pipeline is regression-tested against those kernels.
+The core ISP math is implemented from scratch; OpenCV is used for burst
+alignment, the independent published-kernel MHC scoring reference, and
+Gaussian smoothing of the flat-field gain map.  The demosaic-scoring cell uses
+the published MHC 5 × 5 kernels as an independent reference, and the compact
+`demosaic_mhc()` used by the ISP pipeline is regression-tested against those
+kernels.
 
 ### Learned denoiser (Part B)
 
@@ -104,8 +107,9 @@ maximum absolute difference on the benchmark input is `4.62e-4`.
 ## Results
 
 The numbers below are the latest saved outputs in `src/project2.ipynb`.
-`results2.json` stores the subset consumed by the report; rerun the relevant
-notebook cells to refresh both after changing the pipeline.
+`results2.json` records the measurements; the report consumes a subset of
+them.  Rerun the relevant notebook cells to refresh both after changing the
+pipeline.
 
 ### Demosaicing
 
@@ -161,9 +165,11 @@ in this run.
 ### Classical vs. learned denoising
 
 Reference: withheld-half average of 10 aligned frames; `n = 1` test pair per
-ISO.  `results2.json` carries a residual-reference-noise estimate of
-`0.0695 ± 0.0001` DN from the Project 1 noise characterisation; the notebook
-does not recompute it, so treat it as context.  Cell 17 produces:
+ISO.  The notebook does not estimate the residual noise left in this reference,
+so `results2.json` records that field as `null`; the Project 1 sensor
+characterisation (conversion gain `0.0695 ± 0.0001` DN/e, read noise
+`6.94 ± 0.44` e) is context, not a residual-noise measurement for this average.
+Cell 17 produces:
 
 | ISO | Input | PSNR (dB) | SSIM | GMSD ↓ |
 | :---: | :--- | :---: | :---: | :---: |
@@ -177,15 +183,15 @@ does not recompute it, so treat it as context.  Cell 17 produces:
 | 6399 | Classical bilateral | 18.72 | 0.3352 | 0.2103 |
 | 6399 | Learned DnCNN-style | 18.13 | 0.2763 | 0.2186 |
 
-At every ISO the classical bilateral filter wins PSNR, SSIM, and GMSD.  At
-ISO 6399 both denoisers improve over the noisy input, but the learned model
-trails the classical baseline (18.13 vs. 18.72 dB, 0.2763 vs. 0.3352 SSIM,
-0.2186 vs. 0.2103 GMSD).  At ISO 50 the noisy input already has the best GMSD
-because the reference is clean and both denoisers smooth it; at ISO 398 the
-bilateral filter is clearly better than the learned model on all three
-metrics.  With only one test pair per ISO these rankings are not statistically
-robust; repeated scenes/pairs would be needed before claiming a general
-advantage.
+At every ISO the classical bilateral filter beats the learned model on PSNR,
+SSIM, and GMSD.  At ISO 6399 both denoisers improve over the noisy input, but
+the learned model trails the classical baseline (18.13 vs. 18.72 dB, 0.2763 vs.
+0.3352 SSIM, 0.2186 vs. 0.2103 GMSD).  At ISO 50 the noisy input already has
+the best GMSD because the reference is clean and both denoisers smooth it; at
+ISO 398 the bilateral filter is clearly better than the learned model on all
+three metrics.  With only one test pair per ISO these rankings are not
+statistically robust; repeated scenes/pairs would be needed before claiming a
+general advantage.
 
 The notebook displays a 400 × 400 high-ISO crop
 (`y = 1800:2200`, `x = 2300:2700`) with noisy input, ground truth, classical,
@@ -342,6 +348,7 @@ repository and video URLs on its first page.
 
 | Hash | Date | Message |
 | :--- | :--- | :--- |
+| `e898954` | 2026-12-05 | Added new measured detector values to `results2.json`; reran the notebook. |
 | `a51abb8` | 2026-12-01 | Added test functions. |
 | `752cd43` | 2026-12-01 | Bug fixes |
 | `d32cbdb` | 2026-11-29 | Added results2.json and added cell to calculate PSNR for demosaicing |
@@ -355,6 +362,6 @@ repository and video URLs on its first page.
 | `1828811` | 2026-11-27 | Added project 2 jupyter notebook (started tracking changes) |
 | `18dd1cb` | 2026-11-27 | Initial commit |
 
-The tracked history covers 27 November–1 December 2026.  It does not visibly
-span four calendar weeks; earlier work was not committed and cannot be
-reconstructed honestly.
+The tracked history covers 27 November–5 December 2026 (13 commits).  It does
+not visibly span four calendar weeks; earlier work was not committed and cannot
+be reconstructed honestly.

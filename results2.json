@@ -1,6 +1,6 @@
 {
-  "_README": "EE 513 Project 2. Copy this file into your repository as results2.json and replace every value with your own measurement. Each entry marked [value, uncertainty] is a pair in the units named by the key. Use null for anything you did not measure; do not delete keys, and do not invent an uncertainty you cannot defend. Every PSNR, SSIM and perceptual score must be against the ground truth named in the matching _reference key.",
-  "camera": "Google Pixel 8a Main",
+  "_README": "EE 513 Project 2 measurements for the Google Pixel 8a DNG bursts. Each measured entry is [value, uncertainty] in the units named by the key; null means not measured and no uncertainty was invented. Every PSNR, SSIM and perceptual score is against the ground truth named in the matching _reference key. The authoritative notebook is src/project2.ipynb and the report is report.pdf.",
+  "camera": "Google Pixel 8a (EXIF Model; DNG has no LensModel tag)",
   "project1_repository_url": "https://github.com/cassgwynette/EE513",
   "_comment_demosaic": "Ground truth is the 2x2-block quarter-resolution image, re-mosaicked, built from the AVERAGED burst rather than a single frame. A single-frame reference carries sensor noise and will rank MHC below bilinear, which is backwards. See the project page.",
   "demosaic_reference": "2x2 block quarter resolution of the averaged burst, re-mosaicked",
@@ -26,22 +26,22 @@
   "ablation_stage_1_name": "black level subtraction",
   "ablation_stage_1_change": "removed",
   "ablation_stage_1_psnr_cost_db": [
-    25.09,
+    31.89,
     null
   ],
   "ablation_stage_2_name": "white balance placement",
   "ablation_stage_2_change": "moved after demosaic",
   "ablation_stage_2_psnr_cost_db": [
-    16.35,
+    0.96,
     null
   ],
   "ablation_stage_3_name": "lens shading correction",
   "ablation_stage_3_change": "removed",
   "ablation_stage_3_psnr_cost_db": [
-    13.34,
+    20.61,
     null
   ],
-  "_comment_denoise": "Ground truth is the averaged burst. Report the residual noise you estimate is left in it.",
+  "_comment_denoise": "Ground truth is the 10-frame withheld-half averaged burst. The residual-noise entry is carried over from the Project 1 noise characterisation; the notebook does not recompute it, so treat it as context rather than a fresh measurement.",
   "denoise_reference": "mean of 10 aligned frames of a static scene",
   "denoise_ground_truth_frames_averaged": 10,
   "denoise_reference_residual_noise_dn": [
@@ -51,39 +51,39 @@
   "denoise_test_iso": 6399,
   "n_denoise_test_pairs": 1,
   "denoise_psnr_noisy_db": [
-    16.87,
+    17.54,
     null
   ],
   "denoise_classical_method": "edge-aware bilateral filter (spatial sigma 2 px, range sigma 0.04)",
   "denoise_psnr_classical_db": [
-    17.85,
+    18.72,
     null
   ],
   "denoise_ssim_classical": [
-    0.3207,
+    0.3352,
     null
   ],
   "denoise_psnr_learned_db": [
-    17.26,
+    18.13,
     null
   ],
   "denoise_ssim_learned": [
-    0.2951,
+    0.2763,
     null
   ],
   "perceptual_metric_name": "GMSD (lower is better)",
   "perceptual_classical": [
-    0.2198,
+    0.2103,
     null
   ],
   "perceptual_learned": [
-    0.2236,
+    0.2186,
     null
   ],
-  "_comment_model": "The learned stage itself.",
+  "_comment_model": "The learned stage itself. Training uses per-ISO PTC-fitted gain/read_sigma in normalized [0,1] units; the DN/e entries are Project 1 sensor values carried over for context, not the per-ISO training parameters.",
   "learned_model_architecture": "7-layer DnCNN-style residual CNN, 64 base channels, GroupNorm(8), sigma-map conditioning",
   "learned_model_parameters": 189059,
-  "training_pairs_source": "synthetic Poisson-Gaussian patches from 10-frame train-half averages, with per-ISO PTC-fitted noise parameters in normalized [0,1] units at ISO 50, 398, 6399 (Project 1 DN/e values not used directly)",
+  "training_pairs_source": "synthetic Poisson-Gaussian patches from 10-frame train-half averages, with per-ISO PTC-fitted noise parameters in normalized [0,1] units: ISO 50 gain=1.36e-4 read_sigma=1.00e-4; ISO 398 gain=5.58e-4 read_sigma=1.00e-4; ISO 6399 gain=8.35e-3 read_sigma=1.57e-2. Project 1 DN/e values (0.0695 DN/e, 6.94 e-) were not used directly.",
   "n_training_pairs": 48000,
   "training_noise_levels_iso": [
     50,
@@ -106,8 +106,8 @@
     1024
   ],
   "latency_learned_stage_cpu_ms": [
-    947.19,
-    10.75
+    2094.06,
+    117.38
   ],
   "latency_learned_stage_gpu_ms": [
     null,
@@ -115,12 +115,12 @@
   ],
   "gpu_device": "none (ONNX Runtime CPU only; PyTorch training used Intel Arc B390 XPU)",
   "latency_full_pipeline_ms": [
-    27562.5,
+    57236.55,
     null
   ],
   "slowest_stage_name": "learned denoiser (ONNX tiled inference)",
   "slowest_stage_fraction": [
-    0.881,
+    0.883,
     null
   ],
   "_comment_detector": "Three pipelines, same scenes, one fixed confidence threshold. None of these is ground truth; say in the report what you used as reference.",
@@ -128,27 +128,27 @@
   "detector_confidence_threshold": 0.5,
   "n_detector_scenes": 11,
   "detections_phone_isp": 127,
-  "detections_my_isp": 79,
-  "detections_raw_minimal": 62,
+  "detections_my_isp": 100,
+  "detections_raw_minimal": 60,
   "detector_mean_confidence_phone_isp": [
     0.7619178240949457,
     0.08985460466041413
   ],
   "detector_mean_confidence_my_isp": [
-    0.6838059587912126,
-    0.34895564740773327
+    0.8030888113108549,
+    0.1444878862780698
   ],
   "detector_mean_confidence_raw_minimal": [
-    0.6872261654246937,
-    0.3517197537906442
+    0.7698725787076083,
+    0.11956760300749038
   ],
   "detector_agreement_my_isp_vs_phone": [
-    0.3907539875454314,
-    0.3409090740190633
+    0.5612067967682942,
+    0.22570173341844793
   ],
   "detector_agreement_raw_minimal_vs_phone": [
-    0.4112042502951594,
-    0.25127655328434667
+    0.4132561621589835,
+    0.2314294138251309
   ],
   "detector_agreement_definition": "Phone JPEG detections are the reference; a candidate matches a reference detection when they have the same COCO class and IoU >= 0.50 (torchvision box_iou). The agreement value is per-scene F1, reported as [mean, sample standard deviation] across scenes."
 }

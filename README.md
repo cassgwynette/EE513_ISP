@@ -7,7 +7,7 @@ recorded in `results2.json`, and the written report is `report.tex`.
 
 - Repository: <https://github.com/cassgwynette/EE513_ISP>
 - Demo video: <https://github.com/cassgwynette/EE513_ISP/blob/main/demo/demo.mp4>
-- Submission PDF: [`submission.pdf`](submission.pdf) (report, statement, resume line)
+- Submission PDF: build `report.pdf` from `report.tex` (report, statement, and resume line)
 - One command: `python run_all.py` (`python run_all.py --check` for the fast tests)
 
 ---
@@ -198,15 +198,12 @@ The notebook displays a 400 × 400 high-ISO crop
 and learned outputs.  The report uses `report_figures/fig_denoise_compare.png`;
 that saved file predates the current cell and is not rewritten by the notebook.
 
-The required failure case is the 100 × 100 sub-crop in
+The failure case is the 100 × 100 sub-crop in
 `report_figures/fig_denoise_failure.png`.  The auxiliary plotting step that
-produced it is not included in the repository, so the saved crop and its
-metrics below cannot be regenerated from the current notebook.  The learned model keeps noise-like
-texture where the 10-frame reference is smooth: its mean gradient energy is
-`0.0994`, versus `0.0436` for the reference and `0.1103` for the noisy input,
-and its mean absolute difference from the reference is `0.0539`.  In other
-words, it fabricates texture in this crop rather than recovering detail.  The
-crop is a single measurement, so its uncertainty is `null`.
+produced it is not included in the repository, so neither the crop nor a
+numeric score for it can be regenerated from the current notebook.  The figure
+is therefore a qualitative illustration only; no failure-crop metric is
+claimed.
 
 ### ONNX latency
 
@@ -280,17 +277,16 @@ data lives elsewhere.  Cells 6 and 15–22 are the expensive ones: they load the
 full burst dataset, train the denoiser, run full-resolution inference, and
 evaluate the detector.
 
-To build the written artifacts:
+To build the written artifact:
 
 ```bash
 tectonic report.tex
-tectonic statement.tex
-tectonic resume_line.tex
-pdfunite report.pdf statement.pdf resume_line.pdf submission.pdf
 ```
 
-`report.pdf` is 5 pages; `statement.pdf` is one page; `submission.pdf` is the
-combined submission with the repository and video URLs on its first page.
+`report.pdf` is the combined report: submission links, the measured tables and
+figures, the resume-line section, and the decisions and verification statement.
+`report.tex` reads the PNG assets in `report_figures/`, so keep that directory
+with the report sources.
 
 ---
 
@@ -322,10 +318,7 @@ Current status: **19 passed**.
 
 | Artifact | Location |
 | :--- | :--- |
-| Report (5 pages) | `report.tex`, `report.pdf` |
-| Decisions and verification statement (1 page) | `statement.tex`, `statement.pdf` |
-| Resume line | `resume_line.tex`, `resume_line.pdf` |
-| Combined submission PDF | `submission.pdf` |
+| Report, decisions statement, and resume line | `report.tex`; build `report.pdf` with `tectonic report.tex` |
 | Demo video (3:44) | `demo/demo.mp4` |
 | Measurements | `results2.json` |
 | Core-function tests | `test/` |

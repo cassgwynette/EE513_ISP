@@ -1,0 +1,30 @@
+# EE 513 Project 2 runtime dependencies (Python 3.12).
+#
+# Install with:
+#   python -m pip install -r requirements.txt
+#
+# For the Intel Arc XPU build used during training, install the matching
+# torch/torchvision wheels from the PyTorch XPU index instead of PyPI:
+#   python -m pip install torch torchvision \
+#       --index-url https://download.pytorch.org/whl/xpu
+
+numpy>=2.1
+scipy>=1.14
+matplotlib>=3.9
+pillow>=10.4
+scikit-image>=0.24
+opencv-contrib-python>=5.0
+rawpy>=0.23
+exifread>=3.5.1
+
+jupyterlab>=4.2
+nbconvert>=7.16
+ipykernel>=6.29
+
+torch>=2.8
+torchvision>=0.23
+onnx>=1.17
+onnxscript>=0.2
+onnxruntime>=1.19
+
+pytest>=8.3

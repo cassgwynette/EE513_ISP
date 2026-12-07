@@ -5,9 +5,8 @@ dataset captured at three ISO levels (50, 398, 6399) with a 5.43 mm focal
 length lens.  The pipeline lives in `src/project2.ipynb`, the measurements are
 recorded in `results2.json`, and the written report is `report.tex`.
 
-- Repository: <https://github.com/cassgwynette/EE513_ISP>
-- Demo video: <https://github.com/cassgwynette/EE513_ISP/blob/main/demo/demo.mp4>
-- Submission PDF: build `report.pdf` from `report.tex` (report, statement, and resume line)
+- Corrected Project 1 repository: <https://github.com/cassgwynette/EE513>
+- Demo video: <https://youtu.be/9ku1Arei3BY>
 - One command: `python run_all.py` (`python run_all.py --check` for the fast tests)
 
 ---
@@ -23,7 +22,7 @@ whose relative importance is not obvious.  This project:
    the PSNR contribution of each stage via ablation.
 2. Replaces the classical bilateral denoiser with a lightweight learned
    residual network (DnCNN-style), trained on synthetic Poisson-Gaussian
-   patches derived from the same burst data, and measures the improvement.
+   patches derived from the same burst data, and measures the difference.
 3. Exports the learned denoiser to ONNX, benchmarks it, and uses a pretrained
    Faster R-CNN detector to compare phone-ISP, full-ISP, and minimal-RAW
    outputs.
@@ -133,11 +132,6 @@ demosaic is block-averaged before scoring, bilinear is structurally favoured
 (it approximately inverts the block average), so the ranking is a sanity check
 on the reference rather than evidence that bilinear reconstructs detail better.
 
-While adding the regression tests, the compact MHC green-at-R/B cardinal
-coefficient was corrected from `4` to `2`; it now reproduces the published
-5 × 5 kernels.  The results below are from the full notebook run after that
-correction, so the ablation and latency tables are current.
-
 ### Stage ablation
 
 The ablation runs the noisy high-ISO Bayer data through one variant at a time
@@ -154,13 +148,6 @@ table below is the output of cell 6 in `src/project2.ipynb`.
 | 5. Skip Bilateral Denoising | 39.64 | −4.02 |
 | 6. Skip Colour Correction Matrix | 31.25 | −12.40 |
 | 7. Gamma Before CCM (non-linear CCM) | 28.29 | −15.36 |
-
-Key findings: black level subtraction, lens shading, the CCM, and the
-gamma-before-CCM ordering are the largest contributors to fidelity.  The
-classical bilateral denoiser now improves PSNR by 4.02 dB (skipping it costs
-4.02 dB), so it is no longer a net loss against this reference.  Bilinear
-instead of MHC and moving white balance after demosaicing are nearly neutral
-in this run.
 
 ### Classical vs. learned denoising
 
@@ -183,27 +170,10 @@ Cell 17 produces:
 | 6399 | Classical bilateral | 18.72 | 0.3352 | 0.2103 |
 | 6399 | Learned DnCNN-style | 18.13 | 0.2763 | 0.2186 |
 
-At every ISO the classical bilateral filter beats the learned model on PSNR,
-SSIM, and GMSD.  At ISO 6399 both denoisers improve over the noisy input, but
-the learned model trails the classical baseline (18.13 vs. 18.72 dB, 0.2763 vs.
-0.3352 SSIM, 0.2186 vs. 0.2103 GMSD).  At ISO 50 the noisy input already has
-the best GMSD because the reference is clean and both denoisers smooth it; at
-ISO 398 the bilateral filter is clearly better than the learned model on all
-three metrics.  With only one test pair per ISO these rankings are not
-statistically robust; repeated scenes/pairs would be needed before claiming a
-general advantage.
-
 The notebook displays a 400 × 400 high-ISO crop
 (`y = 1800:2200`, `x = 2300:2700`) with noisy input, ground truth, classical,
 and learned outputs.  The report uses `report_figures/fig_denoise_compare.png`;
 that saved file predates the current cell and is not rewritten by the notebook.
-
-The failure case is the 100 × 100 sub-crop in
-`report_figures/fig_denoise_failure.png`.  The auxiliary plotting step that
-produced it is not included in the repository, so neither the crop nor a
-numeric score for it can be regenerated from the current notebook.  The figure
-is therefore a qualitative illustration only; no failure-crop metric is
-claimed.
 
 ### ONNX latency
 
@@ -268,25 +238,7 @@ required packages, runs `pytest`, and then executes `src/project2.ipynb` in
 place.  The demosaic and detector cells write their fields into
 `results2.json` and the demosaic cell refreshes the three crop figures in
 `report_figures/`; the ablation, denoising, and latency cells print their
-values, which are reconciled into `results2.json` by hand.  The full run needs
-the external RAW data under `/home/cassandra/ImageProcessing/EE512/`
-(`Bursts/`, `DarkFrames/`, `FlatFields/`, `ColorChart/`, `EverdayObjects/`).
-`run_all.py` checks `EE513_DATA_DIR` if set, otherwise the repository's parent
-directory; the notebook uses absolute path constants, so update both if your
-data lives elsewhere.  Cells 6 and 15–22 are the expensive ones: they load the
-full burst dataset, train the denoiser, run full-resolution inference, and
-evaluate the detector.
-
-To build the written artifact:
-
-```bash
-tectonic report.tex
-```
-
-`report.pdf` is the combined report: submission links, the measured tables and
-figures, the resume-line section, and the decisions and verification statement.
-`report.tex` reads the PNG assets in `report_figures/`, so keep that directory
-with the report sources.
+values, which are reconciled into `results2.json` by hand.
 
 ---
 
@@ -311,21 +263,6 @@ python -m pytest test -q
 | `test/test_metrics.py` | GMSD identities, perfect-match triplet scores, detector agreement rules |
 
 Current status: **19 passed**.
-
----
-
-## Submission artifacts
-
-| Artifact | Location |
-| :--- | :--- |
-| Report, decisions statement, and resume line | `report.tex`; build `report.pdf` with `tectonic report.tex` |
-| Demo video (3:44) | `demo/demo.mp4` |
-| Measurements | `results2.json` |
-| Core-function tests | `test/` |
-
-The demo is a captioned walkthrough assembled from the measured notebook
-artifacts; it is not a live screen recording.  The combined PDF carries the
-repository and video URLs on its first page.
 
 ---
 

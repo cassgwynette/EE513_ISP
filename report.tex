@@ -21,7 +21,7 @@
 \newcommand{\key}[1]{\texttt{\detokenize{#1}}}
 
 \title{EE 513 Project 2: RAW ISP Pipeline, Learned Denoising, and Detector Evaluation}
-\author{Cassandra Gwynette\\Google Pixel 8a (main camera)}
+\author{Cassandra Parmentier\\Google Pixel 8a Main}
 \date{5 December 2026}
 
 \begin{document}
@@ -33,61 +33,25 @@
 
 \begin{table}[H]
 \centering
-\caption{Submission links.}
 \label{tab:links}
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-Artifact & URL \\
-\midrule
 Project 1 repository & \url{https://github.com/cassgwynette/EE513} \\
 Project 2 repository & \url{https://github.com/cassgwynette/EE513_ISP} \\
-Video (placeholder) & \url{https://www.youtube.com/watch?v=PLACEHOLDER_VIDEO_ID} \\
+Video (placeholder) & \url{https://youtu.be/9ku1Arei3BY} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{abstract}
-your text here.
+
+This project encompasses a full ISP pipeline implemented in python, including different demosaicing techniques, a classical denoiser and learned denoiser. Demosacing and denoiser methods are measured and compared. The entire pipeline is timed.
+
 \end{abstract}
 
-\section{Data and Measurement Conventions}
 
-your text here.
-
-\begin{table}[H]
-\centering
-\caption{Dataset and measurement basis.}
-\label{tab:basis}
-\small
-\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}Xp{0.17\linewidth}p{0.11\linewidth}@{}}
-\toprule
-Item & Value & Reference / basis & Uncertainty \\
-\midrule
-Camera & Google Pixel 8a (EXIF Model; DNG has no LensModel tag) & DNG EXIF & exact \\
-Capture & 60 DNG frames: 20 at ISO 50, 20 at ISO 398, 20 at ISO 6399 & EXIF & exact \\
-Demosaic reference & 2x2 block quarter resolution of the averaged burst, re-mosaicked & 10-frame average & exact definition \\
-Demosaic reference frames averaged & 10 & Burst halves & exact \\
-Demosaic test images & 1 & Notebook & exact \\
-Denoise reference & mean of 10 aligned frames of a static scene & Withheld-half average & exact definition \\
-Denoise ground-truth frames averaged & 10 & Withheld half & exact \\
-Denoise reference residual noise & \nul\ DN & Not estimated by notebook & \nul \\
-Denoise test ISO & 6399 & EXIF & exact \\
-Denoise test pairs & 1 & Notebook & exact \\
-Detector reference & phone JPEG detections & Same COCO class and IoU \(\ge 0.50\) & exact definition \\
-Detector scenes & 11 & Everyday-object set & exact \\
-Detector confidence threshold & 0.50 & Fixed setting & exact \\
-Latency image size & \(1024 \times 1024\) px & ONNX benchmark & exact \\
-\bottomrule
-\end{tabularx}
-
-\smallskip
-\footnotesize
-\(\nul\) means not measured; no uncertainty was invented.  \emph{exact} and \emph{exact definition} mark fixed counts, settings, or reference definitions rather than measured spreads.  \emph{sample std} marks a sample standard deviation over repeated runs or scenes.  \emph{PTC fit std error} marks the standard error from the Project 1 photon-transfer-curve fit.
-\end{table}
 
 \section{Demosaicing}
-
-your text here.
 
 \begin{table}[H]
 \centering
@@ -96,10 +60,10 @@ your text here.
 \small
 \begin{tabularx}{\linewidth}{@{}lccXp{0.08\linewidth}@{}}
 \toprule
-Method & PSNR (dB) & SSIM & Reference & Uncertainty \\
+Method & PSNR (dB) & SSIM \\
 \midrule
-Bilinear & \(58.04 \pm \nul\) & \(0.9995 \pm \nul\) & 2x2 block quarter-resolution averaged burst, re-mosaicked; 10 frames averaged; \(n=1\) test image & \nul \\
-MHC (published 5x5 kernels) & \(57.26 \pm \nul\) & \(0.9993 \pm \nul\) & 2x2 block quarter-resolution averaged burst, re-mosaicked; 10 frames averaged; \(n=1\) test image & \nul \\
+Bilinear & \(58.04 \pm \nul\) & \(0.9995 \pm \nul\) & \\
+MHC (published 5x5 kernels) & \(57.26 \pm \nul\) & \(0.9993 \pm \nul\) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -113,11 +77,9 @@ MHC (published 5x5 kernels) & \(57.26 \pm \nul\) & \(0.9993 \pm \nul\) & 2x2 blo
 \label{fig:demosaic-crops}
 \end{figure}
 
-your text here.
+The reference for the PSNR and SSIM measurements was a 2x2 block quarter-resolution averaged burst, re-mosaicked; 10 frames averaged; \(n=1\) test image. The differences in the example crops are very slight, but the bright highlights show the variations. There is more color , especially red and yellow in the edges of the highlights in the bilinear demosaic. The MHC method preserves the more 'pure white' specular highlight.
 
 \section{Stage Ablation}
-
-your text here.
 
 \begin{table}[H]
 \centering
@@ -126,25 +88,24 @@ your text here.
 \small
 \begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}p{0.16\linewidth}ccXp{0.08\linewidth}@{}}
 \toprule
-Variant & Change & PSNR (dB) & PSNR cost (dB) & Reference & Uncertainty \\
+Variant & Change & PSNR (dB) & PSNR cost (dB) \\
 \midrule
-Intact classical ISP (MHC) & none & \(43.65 \pm \nul\) & --- & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-Black level subtraction & removed & \(11.76 \pm \nul\) & \(31.89 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-Bilinear demosaicing & instead of MHC & \(43.07 \pm \nul\) & \(0.58 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-White balance placement & moved after demosaic & \(42.69 \pm \nul\) & \(0.96 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-Lens shading correction & removed & \(23.04 \pm \nul\) & \(20.61 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-Bilateral denoising & removed & \(39.64 \pm \nul\) & \(4.02 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-Colour correction matrix & removed & \(31.25 \pm \nul\) & \(12.40 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
-Gamma and CCM & gamma before CCM & \(28.29 \pm \nul\) & \(15.36 \pm \nul\) & Clean averaged ISO-50 burst; \(n=1\) per variant & \nul \\
+Intact classical ISP (MHC) & none & \(43.65 \pm \nul\) & --- \\
+Black level subtraction & removed & \(11.76 \pm \nul\) & \(31.89 \pm \nul\) \\
+Bilinear demosaicing & instead of MHC & \(43.07 \pm \nul\) & \(0.58 \pm \nul\) \\
+White balance placement & moved after demosaic & \(42.69 \pm \nul\) & \(0.96 \pm \nul\) \\
+Lens shading correction & removed & \(23.04 \pm \nul\) & \(20.61 \pm \nul\) \\
+Bilateral denoising & removed & \(39.64 \pm \nul\) & \(4.02 \pm \nul\) \\
+Colour correction matrix & removed & \(31.25 \pm \nul\) & \(12.40 \pm \nul\) \\
+Gamma and CCM & gamma before CCM & \(28.29 \pm \nul\) & \(15.36 \pm \nul\) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-your text here.
+PSNR measured against clean averaged ISO-50 burst; \(n=1\) per variant. I was surprised by how close bilinear demosaicing performed compared to MHC, though it was only compared on a single scene. Black level subtraction proved the most detrimental stage to remove.
+
 
 \section{Model, Training, and Denoising Configuration}
-
-your text here.
 
 \begin{table}[H]
 \centering
@@ -153,20 +114,20 @@ your text here.
 \small
 \begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}Xp{0.18\linewidth}p{0.09\linewidth}@{}}
 \toprule
-Field & Value & Reference / basis & Uncertainty \\
+Field & Value & Reference / basis \\
 \midrule
-Architecture & 7-layer DnCNN-style residual CNN, 64 base channels, GroupNorm(8), sigma-map conditioning & Model definition & exact \\
-Parameters & \(189{,}059\) & Model parameter count & exact \\
-Training pairs source & synthetic Poisson--Gaussian patches from 10-frame train-half averages, with per-ISO PTC-fitted noise parameters in normalized \([0,1]\) units; Project 1 DN/e values were not used directly & Training definition & exact definition \\
-Training pairs & \(48{,}000\) & Synthetic training patches & exact \\
-Training noise levels & ISO 50, 398, 6399 & PTC fits & exact \\
-Training loss & L1 & Training objective & exact \\
-Conversion gain used & \(0.0695 \pm 0.0001\) DN/e & Project 1 sensor characterization; context only & PTC fit std error \\
-Read noise used & \(6.94 \pm 0.4365\) e & Project 1 sensor characterization; context only & PTC fit std error \\
-Export format & ONNX & Export & exact \\
-PyTorch vs.\ ONNX max abs difference & \(4.62\times10^{-4} \pm \nul\) & ONNX output vs.\ PyTorch output on benchmark input & \nul \\
-Classical baseline & edge-aware bilateral filter (spatial sigma \(2\) px, range sigma \(0.04\)) & Method definition & exact \\
-Perceptual metric & GMSD (lower is better) & Metric definition & exact \\
+Architecture & 7-layer DnCNN-style residual CNN, 64 base channels, GroupNorm(8), sigma-map conditioning & Model definition \\
+Parameters & \(189{,}059\) & Model parameter count \\
+Training pairs source & synthetic Poisson--Gaussian patches from 10-frame train-half averages, with per-ISO PTC-fitted noise parameters in normalized \([0,1]\) units; Project 1 DN/e values were not used directly & Training definition \\
+Training pairs & \(48{,}000\) & Synthetic training patches \\
+Training noise levels & ISO 50, 398, 6399 & PTC fits \\
+Training loss & L1 & Training objective \\
+Conversion gain used & \(0.0695 \pm 0.0001\) DN/e & Project 1 sensor characterization; context only \\
+Read noise used & \(6.94 \pm 0.4365\) e & Project 1 sensor characterization; context only \\
+Export format & ONNX & Export \\
+PyTorch vs.\ ONNX max abs difference & \(4.62\times10^{-4} \pm \nul\) & ONNX output vs.\ PyTorch output on benchmark input \\
+Classical baseline & edge-aware bilateral filter (spatial sigma \(2\) px, range sigma \(0.04\)) & Method definition \\
+Perceptual metric & GMSD (lower is better) & Metric definition \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -178,20 +139,19 @@ Perceptual metric & GMSD (lower is better) & Metric definition & exact \\
 \small
 \begin{tabularx}{\linewidth}{@{}c c c X p{0.08\linewidth}@{}}
 \toprule
-ISO & Gain & Read sigma & Reference / basis & Uncertainty \\
+ISO & Gain & Read sigma\\
 \midrule
-50 & \(1.36\times10^{-4} \pm \nul\) & \(1.00\times10^{-4} \pm \nul\) & PTC fit on 10-frame train-half average & \nul \\
-398 & \(5.58\times10^{-4} \pm \nul\) & \(1.00\times10^{-4} \pm \nul\) & PTC fit on 10-frame train-half average & \nul \\
-6399 & \(8.35\times10^{-3} \pm \nul\) & \(1.57\times10^{-2} \pm \nul\) & PTC fit on 10-frame train-half average & \nul \\
+50 & \(1.36\times10^{-4} \pm \nul\) & \(1.00\times10^{-4} \pm \nul\) \\
+398 & \(5.58\times10^{-4} \pm \nul\) & \(1.00\times10^{-4} \pm \nul\) \\
+6399 & \(8.35\times10^{-3} \pm \nul\) & \(1.57\times10^{-2} \pm \nul\) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-your text here.
+PTC fit on 10-frame train-half average for noise parameters to add synthetic noise to ground truth. High ISO captures were taken with very short exposure to capture less light (noise dominates).
 
 \section{Classical vs.\ Learned Denoising}
 
-your text here.
 
 \begin{table}[H]
 \centering
@@ -200,14 +160,18 @@ your text here.
 \small
 \begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}cc cXp{0.08\linewidth}@{}}
 \toprule
-Method & PSNR (dB) & SSIM & GMSD \(\downarrow\) & Reference & Uncertainty \\
+Method & PSNR (dB) & SSIM & GMSD \(\downarrow\)\\
 \midrule
-Noisy input & \(17.54 \pm \nul\) & \(0.2665 \pm \nul\) & \(0.2327 \pm \nul\) & Mean of 10 aligned static frames; ISO 6399; \(n=1\) test pair & \nul \\
-Classical bilateral & \(18.72 \pm \nul\) & \(0.3352 \pm \nul\) & \(0.2103 \pm \nul\) & Mean of 10 aligned static frames; ISO 6399; \(n=1\) test pair & \nul \\
-Learned DnCNN-style & \(18.13 \pm \nul\) & \(0.2763 \pm \nul\) & \(0.2186 \pm \nul\) & Mean of 10 aligned static frames; ISO 6399; \(n=1\) test pair & \nul \\
+Noisy input & \(17.54 \pm \nul\) & \(0.2665 \pm \nul\) & \(0.2327 \pm \nul\) \\
+Classical bilateral & \(18.72 \pm \nul\) & \(0.3352 \pm \nul\) & \(0.2103 \pm \nul\) \\
+Learned DnCNN-style & \(18.13 \pm \nul\) & \(0.2763 \pm \nul\) & \(0.2186 \pm \nul\) & \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+The learned denoiser was trained on all 3 ISO bursts. Both denoisers actually made the PSNR worse on an ISO 50 burst image. I believe this is due to the image already having very little noise. Running a denoiser on a low noise image can actually worsen PSNR.
+
+The training set for the learned denoiser included this ISO 50 burst, which I think is why it didn't outperform the classical denoiser even at the higher noise bursts.
 
 \begin{figure}[H]
 \centering
@@ -223,11 +187,9 @@ Learned DnCNN-style & \(18.13 \pm \nul\) & \(0.2763 \pm \nul\) & \(0.2186 \pm \n
 \label{fig:denoise-failure}
 \end{figure}
 
-your text here.
+Visually, the learned denoiser does look very similar to the classical denoiser, maybe slightly noisier. I couldn't find a region where the learned denoiser invented detail that wasn't present in the ground truth.
 
 \section{Latency}
-
-your text here.
 
 \begin{table}[H]
 \centering
@@ -236,16 +198,16 @@ your text here.
 \small
 \begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}Xp{0.20\linewidth}p{0.09\linewidth}@{}}
 \toprule
-Measurement & Value & Reference / basis & Uncertainty \\
+Measurement & Value & Reference / basis \\
 \midrule
-Export format & ONNX (opset 17) & Export & exact \\
-Benchmark image size & \(1024 \times 1024\) px & ONNX input & exact \\
-Learned stage, CPU & \(2094.06 \pm 117.38\) ms & ONNX Runtime CPU; repeated runs, first discarded & sample std \\
-Learned stage, GPU & \(\nul \pm \nul\) ms & No GPU ONNX provider & \nul \\
-GPU device & none (ONNX Runtime CPU only; PyTorch training used Intel Arc B390 XPU) & Environment & exact \\
-Full pipeline, \(3472 \times 4624\) & \(57236.55 \pm \nul\) ms & End-to-end CPU run & \nul \\
-Slowest stage & learned denoiser (ONNX tiled inference) & Stage timing & exact \\
-Slowest-stage fraction & \(0.883 \pm \nul\) & Full-pipeline wall time & \nul \\
+Export format & ONNX (opset 17) & Export \\
+Benchmark image size & \(1024 \times 1024\) px & ONNX input \\
+Learned stage, CPU & \(2094.06 \pm 117.38\) ms & ONNX Runtime CPU; repeated runs, first discarded \\
+Learned stage, GPU & \(\nul \pm \nul\) ms & No GPU ONNX provider \\
+GPU device & none (ONNX Runtime CPU only; PyTorch training used Intel Arc B390 XPU) & Environment \\
+Full pipeline, \(3472 \times 4624\) & \(57236.55 \pm \nul\) ms & End-to-end CPU run \\
+Slowest stage & learned denoiser (ONNX tiled inference) & Stage timing \\
+Slowest-stage fraction & \(0.883 \pm \nul\) & Full-pipeline wall time \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -257,17 +219,17 @@ Slowest-stage fraction & \(0.883 \pm \nul\) & Full-pipeline wall time & \nul \\
 \small
 \begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}c c X p{0.08\linewidth}@{}}
 \toprule
-Stage & Time (ms) & Fraction & Reference / basis & Uncertainty \\
+Stage & Time (ms) & Fraction\\
 \midrule
-Black level + defect repair & \(803.42 \pm \nul\) & \(0.014 \pm \nul\) & Stage wall time; fraction of full pipeline \(57236.55\) ms & \nul \\
-Demosaic & \(3436.54 \pm \nul\) & \(0.060 \pm \nul\) & Stage wall time; fraction of full pipeline \(57236.55\) ms & \nul \\
-Learned denoiser & \(50538.08 \pm \nul\) & \(0.883 \pm \nul\) & Stage wall time; fraction of full pipeline \(57236.55\) ms & \nul \\
-Sharpen & \(1262.81 \pm \nul\) & \(0.022 \pm \nul\) & Stage wall time; fraction of full pipeline \(57236.55\) ms & \nul \\
+Black level + defect repair & \(803.42 \pm \nul\) & \(0.014 \pm \nul\) \\
+Demosaic & \(3436.54 \pm \nul\) & \(0.060 \pm \nul\) \\
+Learned denoiser & \(50538.08 \pm \nul\) & \(0.883 \pm \nul\) \\
+Sharpen & \(1262.81 \pm \nul\) & \(0.022 \pm \nul\) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-your text here.
+The full pipeline time was 57.23 seconds.
 
 \section{Detector Evaluation}
 
@@ -307,6 +269,7 @@ Minimal RAW & \(60 \pm \nul\) & \(0.770 \pm 0.120\) & \(0.413 \pm 0.231\) & 11 e
 \end{tabularx}
 \end{table}
 
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth]{fig_detector_backpack.png}
@@ -314,134 +277,27 @@ Minimal RAW & \(60 \pm \nul\) & \(0.770 \pm 0.120\) & \(0.413 \pm 0.231\) & 11 e
 \label{fig:detector}
 \end{figure}
 
-your text here.
+In general the phone's ISP performed a lot better in detector results, at least in terms of detecting more objects. Overall, the detector misidentified many objects over the set of images. The color accuracy is off on the images from my ISP because the CCM used was for CFL lighting, and many of the images had a combination of CFL and sunlight.
+
+The mean confidence of the detector with my ISP was slightly greater than raw or the phone's ISP, but the variance in confidence was also higher.
 
 \section{Resume Line}
 
-\begin{table}[H]
-\centering
-\caption{Resume line.}
-\label{tab:resume}
-\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}X@{}}
-\toprule
-Artifact & Text \\
-\midrule
-Resume line & your text here \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
+Implemented a full raw-to-RGB image signal processor with classical and learned denoising stages, with ISP timing and resulting image comparison measurements.
 \clearpage
 
 \section*{Decisions and Verification Statement}
 \addcontentsline{toc}{section}{Decisions and Verification Statement}
 
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}Xp{0.14\linewidth}@{}}
-\toprule
-Decision & Verification evidence & Status \\
-\midrule
-Executed notebook outputs are authoritative & \texttt{src/project2.ipynb} outputs; \texttt{results2.json}; \texttt{run\_all.py} & verified \\
-Every measurement names its reference and uncertainty & Tables~\ref{tab:basis}--\ref{tab:detector-results}; Appendix~A & verified \\
-Unmeasured residual noise stays null & \key{denoise_reference_residual_noise_dn} \(= [\nul,\nul]\) & verified \\
-Project 1 sensor values are context only & \key{conversion_gain_used_dn_per_e}; \key{read_noise_used_e}; per-ISO PTC fits in Table~\ref{tab:ptc} & verified \\
-Reproduction uses one command & \texttt{python run\_all.py}; \texttt{python run\_all.py -{}-check} & verified \\
-Core-function tests pass & \texttt{pytest test -q}; 19 passed (exact) & verified \\
-Report numeric values match \texttt{results2.json} & Appendix~A field coverage & verified \\
-Failure-crop metrics are reproducible & Not reported; plotting/reproduction code absent from repository & not claimed \\
-Four calendar weeks of commit history exist & \texttt{git log} spans 2026-11-27 to 2026-12-05 & unmet \\
-TeX artifacts rebuilt & No TeX engine installed & open \\
-Commit or push performed & No commit or push authorized & open \\
-\bottomrule
-\end{tabularx}
+LLM code generation was used throughout this project. Where applicable, the code was verified on ground truth images.
+
+For this project I ended up struggling the most with how long it took my code to run, and how much memory it was using. Originally, there was a bug in the code for the defect pixel detection function that made it detect over half the image as a defect. This meant that the correction function ran a for loop over 9 million iterations. I discovered this only later in the project when I ran the ISP timing cell. After fixing this, the detecting defect pixels dropped from 9 million to 2.
+
+The other problem I ran into was the python kernel crashing while running the jupyter notebook. After watching my system monitor, it was clear that this was due to an out of memory issue. The fix ended up being asking an LLM to look over the jupyter notebook and look for easy ways to reduce memory usage. It turned out that one of the first cells was loading all 60 raw frames from the 3 bursts and saving them as arrays in memory, immediately using 7.5 Gb of memory. After fixing this. the whole notebook runs smoothly with no crashes.
+
 
 \clearpage
 
-\appendix
-\section{\texttt{results2.json} Field Coverage}
 
-\footnotesize
-\begin{longtable}{@{}p{0.44\linewidth}p{0.50\linewidth}@{}}
-\toprule
-Key & Reported in \\
-\midrule
-\endfirsthead
-\toprule
-Key & Reported in \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\key{camera} & Table~\ref{tab:basis} \\
-\key{project1_repository_url} & Table~\ref{tab:links} \\
-\midrule
-\key{demosaic_reference} & Tables~\ref{tab:basis} and~\ref{tab:demosaic} \\
-\key{demosaic_reference_frames_averaged} & Table~\ref{tab:basis} \\
-\key{n_demosaic_test_images} & Table~\ref{tab:basis} \\
-\key{demosaic_psnr_bilinear_db} & Table~\ref{tab:demosaic} \\
-\key{demosaic_psnr_mhc_db} & Table~\ref{tab:demosaic} \\
-\key{demosaic_ssim_bilinear} & Table~\ref{tab:demosaic} \\
-\key{demosaic_ssim_mhc} & Table~\ref{tab:demosaic} \\
-\midrule
-\key{ablation_stage_1_name} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_1_change} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_1_psnr_cost_db} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_2_name} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_2_change} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_2_psnr_cost_db} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_3_name} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_3_change} & Table~\ref{tab:ablation} \\
-\key{ablation_stage_3_psnr_cost_db} & Table~\ref{tab:ablation} \\
-\midrule
-\key{denoise_reference} & Tables~\ref{tab:basis} and~\ref{tab:denoise} \\
-\key{denoise_ground_truth_frames_averaged} & Table~\ref{tab:basis} \\
-\key{denoise_reference_residual_noise_dn} & Table~\ref{tab:basis} \\
-\key{denoise_test_iso} & Tables~\ref{tab:basis} and~\ref{tab:denoise} \\
-\key{n_denoise_test_pairs} & Tables~\ref{tab:basis} and~\ref{tab:denoise} \\
-\key{denoise_psnr_noisy_db} & Table~\ref{tab:denoise} \\
-\key{denoise_classical_method} & Table~\ref{tab:model} \\
-\key{denoise_psnr_classical_db} & Table~\ref{tab:denoise} \\
-\key{denoise_ssim_classical} & Table~\ref{tab:denoise} \\
-\key{denoise_psnr_learned_db} & Table~\ref{tab:denoise} \\
-\key{denoise_ssim_learned} & Table~\ref{tab:denoise} \\
-\key{perceptual_metric_name} & Table~\ref{tab:model} \\
-\key{perceptual_classical} & Table~\ref{tab:denoise} \\
-\key{perceptual_learned} & Table~\ref{tab:denoise} \\
-\midrule
-\key{learned_model_architecture} & Table~\ref{tab:model} \\
-\key{learned_model_parameters} & Table~\ref{tab:model} \\
-\key{training_pairs_source} & Tables~\ref{tab:model} and~\ref{tab:ptc} \\
-\key{n_training_pairs} & Table~\ref{tab:model} \\
-\key{training_noise_levels_iso} & Table~\ref{tab:model} \\
-\key{training_loss} & Table~\ref{tab:model} \\
-\key{conversion_gain_used_dn_per_e} & Table~\ref{tab:model} \\
-\key{read_noise_used_e} & Table~\ref{tab:model} \\
-\midrule
-\key{export_format} & Table~\ref{tab:latency} \\
-\key{latency_image_size_px} & Tables~\ref{tab:basis} and~\ref{tab:latency} \\
-\key{latency_learned_stage_cpu_ms} & Table~\ref{tab:latency} \\
-\key{latency_learned_stage_gpu_ms} & Table~\ref{tab:latency} \\
-\key{gpu_device} & Table~\ref{tab:latency} \\
-\key{latency_full_pipeline_ms} & Tables~\ref{tab:latency} and~\ref{tab:stages} \\
-\key{slowest_stage_name} & Table~\ref{tab:latency} \\
-\key{slowest_stage_fraction} & Tables~\ref{tab:latency} and~\ref{tab:stages} \\
-\midrule
-\key{detector_model} & Table~\ref{tab:detector-config} \\
-\key{detector_confidence_threshold} & Tables~\ref{tab:basis} and~\ref{tab:detector-config} \\
-\key{n_detector_scenes} & Tables~\ref{tab:basis} and~\ref{tab:detector-config} \\
-\key{detections_phone_isp} & Table~\ref{tab:detector-results} \\
-\key{detections_my_isp} & Table~\ref{tab:detector-results} \\
-\key{detections_raw_minimal} & Table~\ref{tab:detector-results} \\
-\key{detector_mean_confidence_phone_isp} & Table~\ref{tab:detector-results} \\
-\key{detector_mean_confidence_my_isp} & Table~\ref{tab:detector-results} \\
-\key{detector_mean_confidence_raw_minimal} & Table~\ref{tab:detector-results} \\
-\key{detector_agreement_my_isp_vs_phone} & Table~\ref{tab:detector-results} \\
-\key{detector_agreement_raw_minimal_vs_phone} & Table~\ref{tab:detector-results} \\
-\key{detector_agreement_definition} & Table~\ref{tab:detector-config} \\
-\end{longtable}
-
-\smallskip
-Documentation keys \texttt{\_README} and \texttt{\_comment\_*} are not measurement values and are omitted.
 
 \end{document}
